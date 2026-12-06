@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply min-h-screen bg-bg0 text-text0 font-sans antialiased;
+    background-image:
+      radial-gradient(800px 500px at 0% 0%, rgba(124, 92, 255, 0.16), transparent 60%),
+      radial-gradient(700px 500px at 100% 100%, rgba(34, 211, 238, 0.1), transparent 60%);
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    background: rgba(124, 92, 255, 0.35);
+  }
+
+  :focus-visible {
+    outline: 2px solid theme('colors.brand2');
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-card border border-line bg-bg1/80 backdrop-blur-md;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border border-line bg-bg2/70 px-2.5 py-1 text-xs font-medium text-text1;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  .table-row {
+    @apply border-b border-line/60 transition-colors hover:bg-bg2/50;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
