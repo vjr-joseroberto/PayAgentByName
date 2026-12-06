@@ -4,7 +4,8 @@ import { z } from 'zod';
 
 // One .env at the repository root, shared by contracts, backend and scripts.
 const ROOT = resolve(import.meta.dirname, '..', '..');
-loadEnv({ path: resolve(ROOT, '.env') });
+// The repository .env is authoritative (do not inherit an ambient key from the shell).
+loadEnv({ path: resolve(ROOT, '.env'), override: true });
 
 const address = z.string().regex(/^0x[0-9a-fA-F]{40}$/, 'expected a 20-byte hex address');
 const pk = z.string().regex(/^0x[0-9a-fA-F]{64}$/, 'expected a 32-byte hex private key');

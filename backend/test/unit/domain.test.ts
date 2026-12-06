@@ -46,9 +46,9 @@ describe('RF-11/RF-12: payment-preference codec (ENSIP-31 / ERC-7930)', () => {
   });
 
   it('pickAsset uses the oldest entry for the desired asset', () => {
-    const prefs = decodePreference(RECORD);
-    expect(pickAsset(prefs, { token: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913' })?.chainId).toBe(8453n);
-    expect(pickAsset(prefs, { token: '0xdead00000000000000000000000000000000beef' })).toBeUndefined();
+    const prefs = decodePreference(RECORD as `0x${string}`);
+    expect(pickAsset(prefs, { token: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913' as const })?.chainId).toBe(8453n);
+    expect(pickAsset(prefs, { token: '0xdead00000000000000000000000000000000beef' as const })).toBeUndefined();
   });
 });
 
