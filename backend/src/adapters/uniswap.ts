@@ -24,7 +24,7 @@ async function api(path: string, body: unknown): Promise<ApiResponse> {
       'x-api-key': config.uniswapApiKey,
       'content-type': 'application/json',
       'x-permit2-disabled': 'true',
-      'X-Agent-Info': 'kinstream-payment-agent',
+      'X-Agent-Info': 'payagentbyname-payment-agent',
     },
     body: JSON.stringify(body),
   });

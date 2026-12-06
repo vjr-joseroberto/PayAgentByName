@@ -1,7 +1,7 @@
-# Builder feedback — KinStream (Agente Pagador de Contas)
+# Builder feedback — PayAgentByName (Agente Pagador de Contas)
 
-Project: **KinStream** — an AI invoice-paying agent on Ethereum Sepolia, with a Bloxchain-governed treasury, ENS payment preferences and Uniswap swaps.
-Repository: <https://github.com/vjr-joseroberto/KinStream>
+Project: **PayAgentByName** — an AI invoice-paying agent on Ethereum Sepolia, with a Bloxchain-governed treasury, ENS payment preferences and Uniswap swaps.
+Repository: <https://github.com/vjr-joseroberto/PayAgentByName>
 
 ## Bloxchain
 
@@ -73,4 +73,4 @@ The agent uses the Trading API only to **quote and obtain calldata**; the `Payme
 
 ## Repository
 
-<https://github.com/vjr-joseroberto/KinStream>
+<https://github.com/vjr-joseroberto/PayAgentByName>

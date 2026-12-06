@@ -1,4 +1,4 @@
-# KinStream — Pay anyone by ENS name. The agent proposes, the chain decides.
+# PayAgentByName — Pay anyone by ENS name. The agent proposes, the chain decides.
 
 An AI agent that pays invoices to recipients identified by **ENS names**, in the token each recipient published on ENS (`payment-preference`, ENSIP-24/31), swapping on **Uniswap** when the recipient's preferred token differs from the treasury's USDC. The treasury is a **Bloxchain-governed account**; every payment goes through our **`PaymentRouter`** contract, which enforces approved payees, accepted tokens, caps, and duplicate protection.
 

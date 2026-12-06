@@ -31,7 +31,7 @@ function Header() {
               <Activity className="h-5 w-5" />
             </span>
             <span>
-              <span className="block font-display text-base font-semibold leading-tight tracking-tight">KinStream</span>
+              <span className="block font-display text-base font-semibold leading-tight tracking-tight">PayAgentByName</span>
               <span className="block text-[11px] text-text1">Pay by ENS. The chain decides.</span>
             </span>
           </NavLink>
@@ -103,7 +103,7 @@ export function App() {
           </Routes>
         </main>
         <footer className="mx-auto max-w-7xl px-4 py-8 text-xs text-text1 sm:px-6">
-          KinStream · AI agent pays invoices by ENS name · Bloxchain-governed treasury · Uniswap swaps on Sepolia · Testnet only.
+          PayAgentByName · AI agent pays invoices by ENS name · Bloxchain-governed treasury · Uniswap swaps on Sepolia · Testnet only.
         </footer>
       </div>
     </BrowserRouter>

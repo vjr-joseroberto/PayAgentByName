@@ -1,5 +1,5 @@
 {
-  "name": "@kinstream/contracts",
+  "name": "@payagentbyname/contracts",
   "private": true,
   "version": "0.1.0",
   "description": "PaymentRouter da tesouraria governada (Sepolia)",

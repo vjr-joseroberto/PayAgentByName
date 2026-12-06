@@ -16,7 +16,7 @@ export function Audit() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `kinstream-audit-${new Date().toISOString().slice(0, 19)}.json`;
+    a.download = `payagentbyname-audit-${new Date().toISOString().slice(0, 19)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };

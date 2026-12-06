@@ -1,5 +1,5 @@
 {
-  "name": "kinstream",
+  "name": "payagentbyname",
   "private": true,
   "version": "0.1.0",
   "description": "Agente Pagador de Contas \u2014 ETHGlobal Agentic Markets (Bloxchain + ENS + Uniswap, Sepolia)",

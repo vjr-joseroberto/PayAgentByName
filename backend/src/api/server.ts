@@ -34,7 +34,7 @@ export async function buildServer(): Promise<FastifyInstance> {
       await api.register(reviewRoutes);
       await api.register(auditRoutes);
       await api.register(demoRoutes);
-      api.get('/', async () => ({ service: 'kinstream-api', status: 'ok' }));
+      api.get('/', async () => ({ service: 'payagentbyname-api', status: 'ok' }));
     },
     { prefix: '/api' },
   );
