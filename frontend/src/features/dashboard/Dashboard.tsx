@@ -142,6 +142,11 @@ export function Dashboard() {
                   ))}
                 </ul>
               )}
+              {(invoices.data ?? []).some((i) => i.status === 'ONCHAIN_REJECTED' || i.status === 'REJECTED') ? (
+                <p className="mt-3 rounded-lg border border-line bg-bg2/40 px-3 py-2 text-[11px] text-text1">
+                  “Rejected on-chain” and “Cancelled” rows are intentional Guard rails demos: the transaction mined but the governed account refused it. Open one to see the decoded error and the tx hash.
+                </p>
+              ) : null}
             </Card>
 
             <Card>

@@ -126,8 +126,8 @@ export function InvoiceDetail() {
           <div className="mt-5 flex items-start gap-3 rounded-xl border border-bad/30 bg-bad/10 p-4 text-sm text-bad">
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
             <div>
-              <p className="font-semibold">{inv.status === 'BLOCKED' ? 'Blocked before paying' : 'Rejected'}</p>
-              <p className="text-bad/80">{failureLabel ?? 'The invoice did not proceed.'}</p>
+              <p className="font-semibold">{inv.status === 'BLOCKED' ? 'Blocked before paying' : 'Cancelled by the reviewer'}</p>
+              <p className="text-bad/80">{failureLabel ?? 'The reviewer cancelled this request, so the invoice did not proceed.'}</p>
             </div>
           </div>
         ) : null}

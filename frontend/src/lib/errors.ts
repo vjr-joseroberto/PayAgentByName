@@ -30,7 +30,7 @@ export const STATUS_LABEL: Record<string, string> = {
   BLOCKED: 'Blocked',
   AWAITING_REVIEW: 'Awaiting review',
   READY: 'Ready',
-  REJECTED: 'Rejected',
+  REJECTED: 'Cancelled',
   PAYING: 'Paying',
   PAID: 'Paid',
   ONCHAIN_REJECTED: 'Rejected on-chain',
