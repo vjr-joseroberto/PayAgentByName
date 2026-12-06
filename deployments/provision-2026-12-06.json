@@ -1,0 +1,17 @@
+{
+  "mode": "reuse",
+  "at": "2026-12-06T01:54:56.046Z",
+  "treasury": "0x7489eF60259Cc124ed330D84462130D251DeAE46",
+  "router": "0xdf7fb9aC9251796F84b1cB2f6Fb51A1494ECB8D5",
+  "parent": "pagadorb3ioxm.eth",
+  "resolver": "0x1A8421366d947c3eF57D7d8784BDc2DA63734c94",
+  "caps": {
+    "maxPerPayment": "5000000",
+    "dailyCap": "50000000"
+  },
+  "allowance": "50000000",
+  "subnames": {
+    "padaria": "0x6b52387D3816c151F17F2d4222DEA7D0BC1bb8F3",
+    "grafica": "0x979CaCC856397269300dD5214977EC8c277f2C6e"
+  }
+}
