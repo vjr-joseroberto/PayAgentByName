@@ -13,7 +13,8 @@ import {
   type TypedDataResponse,
 } from '../types';
 
-const BASE = (import.meta.env.VITE_API_URL ?? 'http://localhost:3002').replace(/\/$/, '');
+const RAW_BASE = import.meta.env.VITE_API_URL?.trim();
+const BASE = (RAW_BASE || (import.meta.env.DEV ? 'http://localhost:3002/api' : '/api')).replace(/\/$/, '');
 const DEMO_TOKEN = import.meta.env.VITE_DEMO_TOKEN;
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
