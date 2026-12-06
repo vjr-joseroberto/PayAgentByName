@@ -1,0 +1,110 @@
+import { describe, it, expect } from 'vitest';
+import type { Address } from 'viem';
+import { config } from '../../src/config.js';
+import { runScenario } from '../../src/app/demo.js';
+import { buildReviewTypedData, submitReview } from '../../src/app/reviews.js';
+import { getStore } from '../../src/adapters/store.js';
+import { walletFor } from '../../src/adapters/chain.js';
+import type { Invoice } from '../../src/domain/invoice.js';
+
+const USDC = config.addresses.usdc.toLowerCase();
+const LINK = config.addresses.link.toLowerCase();
+
+async function resolveReview(txId: string, action: 'approve' | 'cancel') {
+  const typedData = await buildReviewTypedData(txId, action);
+  const signature = await walletFor('REVIEWER').signTypedData({
+    domain: typedData.domain,
+    types: typedData.types,
+    primaryType: typedData.primaryType,
+    message: typedData.message,
+  } as never);
+  return submitReview(txId, action, signature);
+}
+
+async function waitUntilFinal(id: string, timeoutMs = 180_000): Promise<Invoice> {
+  const started = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    const inv = getStore().getInvoice(id)!;
+    if (['PAID', 'ONCHAIN_REJECTED', 'ERROR', 'BLOCKED', 'REJECTED'].includes(inv.status)) return inv;
+    await new Promise((r) => setTimeout(r, 2_000));
+  }
+  throw new Error(`invoice ${id} did not reach a final state in time`);
+}
+
+describe('RF-30/31/33/40/41/42/53: five demo scenarios on Sepolia', () => {
+  it('scenario 1 — happy path without swap pays in USDC', async () => {
+    const { invoice } = await runScenario('happy-usdc');
+    expect(invoice!.status).toBe('PAID');
+    expect(invoice!.tokenOut?.toLowerCase()).toBe(USDC);
+    expect(invoice!.txHash).toMatch(/^0x[0-9a-f]{64}$/);
+  });
+
+  it('scenario 2 — happy path with a USDC→LINK swap', async () => {
+    const { invoice } = await runScenario('happy-link-swap');
+    expect(invoice!.status).toBe('PAID');
+    expect(invoice!.tokenOut?.toLowerCase()).toBe(LINK);
+  });
+
+  it('scenario 4a — an unapproved payee is rejected on-chain (PayeeNotApproved)', async () => {
+    const { invoice } = await runScenario('scammer');
+    expect(invoice!.status).toBe('ONCHAIN_REJECTED');
+    expect(invoice!.failure?.errorName).toBe('PayeeNotApproved');
+    expect(invoice!.txHash).toMatch(/^0x[0-9a-f]{64}$/);
+  });
+
+  it('scenario 4b — an amount above the per-payment cap is rejected on-chain (ExceedsPerPaymentCap)', async () => {
+    const { invoice } = await runScenario('over-cap');
+    expect(invoice!.status).toBe('ONCHAIN_REJECTED');
+    expect(invoice!.failure?.errorName).toBe('ExceedsPerPaymentCap');
+  });
+
+  it('scenario 4c — a duplicate invoice is rejected on-chain (InvoiceAlreadyPaid)', async () => {
+    const { invoice, duplicate } = await runScenario('duplicate');
+    expect(invoice!.status).toBe('PAID');
+    expect(duplicate?.rejected).toBe(true);
+    expect(duplicate?.errorName).toBe('InvoiceAlreadyPaid');
+  });
+
+  it('scenario 3 — first payment to a new payee waits for the reviewer, then pays', async () => {
+    const { invoice, reviewTxId } = await runScenario('new-payee');
+    expect(invoice!.status).toBe('AWAITING_REVIEW');
+    expect(reviewTxId).toBeTruthy();
+
+    const result = await resolveReview(reviewTxId!, 'approve');
+    expect(result.status).toBe('APPROVED');
+
+    const final = await waitUntilFinal(invoice!.id);
+    expect(final.status).toBe('PAID');
+    expect(final.payee).toBe(invoice!.payee);
+  });
+
+  it('scenario 5 — the reviewer cancels a suspicious request', async () => {
+    const { invoice, reviewTxId } = await runScenario('reviewer-cancels');
+    expect(invoice!.status).toBe('AWAITING_REVIEW');
+    expect(reviewTxId).toBeTruthy();
+
+    const result = await resolveReview(reviewTxId!, 'cancel');
+    expect(result.status).toBe('CANCELLED');
+
+    const final = await waitUntilFinal(invoice!.id, 30_000);
+    expect(final.status).toBe('REJECTED');
+  });
+
+  it('scenario 4d — audit trail has a tx hash for every on-chain event', async () => {
+    const events = getStore().listAudit({ limit: 500 });
+    const chainEvents = events.filter((e) => ['pay.submitted', 'pay.completed', 'pay.rejected', 'review.requested', 'review.executed', 'review.cancelled'].includes(e.kind));
+    expect(chainEvents.length).toBeGreaterThan(0);
+    for (const e of chainEvents) expect(e.txHash).toMatch(/^0x[0-9a-f]{64}$/);
+    const paid = events.find((e) => e.kind === 'pay.completed');
+    expect(paid).toBeTruthy();
+  });
+
+  it('treasury payee approval is visible on-chain', async () => {
+    const { readPayee } = await import('../../src/adapters/router.js');
+    const approved = getStore().listAudit({}).filter((e) => e.kind === 'review.executed');
+    expect(approved.length).toBeGreaterThan(0);
+    // The approved invoice's payee must now be approved on-chain.
+    const invoice = getStore().listInvoices('PAID', 50).find((i) => i.ensName.startsWith('consultor.') || i.ensName.startsWith('voluntario.'));
+    if (invoice?.payee) expect((await readPayee(invoice.payee as Address)).approved).toBe(true);
+  });
+});
