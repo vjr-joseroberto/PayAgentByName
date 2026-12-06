@@ -4,6 +4,7 @@ import * as bx from '../adapters/bloxchain.js';
 import { DomainError } from '../domain/errors.js';
 import type { Invoice } from '../domain/invoice.js';
 import { record } from './audit.js';
+import { toJsonSafe } from '../domain/json.js';
 
 export async function requestPayeeReview(inv: Invoice, payee: `0x${string}`, tokens: `0x${string}`[]): Promise<Review> {
   const existing = getStore()
@@ -46,7 +47,8 @@ export async function buildReviewTypedData(txId: string, action: 'approve' | 'ca
   const { typedData, params } = await bx.buildReviewTypedData(BigInt(txId), action);
   getStore().updateReview(txId, { paramsJson: JSON.stringify(params) });
   record('review.typed', { action, expectedSigner: typedData.expectedSigner }, { reviewTxId: txId });
-  return typedData;
+  // The signed payload carries bigint fields (txId, gasLimit, deadline…); HTTP needs decimal strings.
+  return toJsonSafe(typedData) as typeof typedData;
 }
 
 export async function submitReview(txId: string, action: 'approve' | 'cancel', signature: `0x${string}`) {

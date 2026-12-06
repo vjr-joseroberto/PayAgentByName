@@ -1,8 +1,8 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeAll } from 'vitest';
 import type { Address } from 'viem';
 import { config } from '../../src/config.js';
 import { runScenario, APPROVE_CANDIDATES } from '../../src/app/demo.js';
-import { buildReviewTypedData, submitReview } from '../../src/app/reviews.js';
+import { buildServer } from '../../src/api/server.js';
 import { getStore } from '../../src/adapters/store.js';
 import { walletFor } from '../../src/adapters/chain.js';
 import type { Invoice } from '../../src/domain/invoice.js';
@@ -10,15 +10,34 @@ import type { Invoice } from '../../src/domain/invoice.js';
 const USDC = config.addresses.usdc.toLowerCase();
 const LINK = config.addresses.link.toLowerCase();
 
+type TypedField = { name: string; type: string };
+
+/** Emulates what a browser wallet does with an eth_signTypedData_v4 JSON payload: numeric strings become integers. */
+function reviveForSigning(types: Record<string, TypedField[]>, type: string, value: unknown): unknown {
+  const array = /^(.*)\[\d*\]$/.exec(type);
+  if (array) return (value as unknown[]).map((v) => reviveForSigning(types, array[1]!, v));
+  if (types[type]) {
+    const obj = value as Record<string, unknown>;
+    return Object.fromEntries(types[type]!.map((f) => [f.name, reviveForSigning(types, f.type, obj[f.name])]));
+  }
+  if (/^u?int\d*$/.test(type)) return BigInt(value as string);
+  return value;
+}
+
+/** The reviewer flow exactly as the browser performs it: HTTP typed data → wallet signature → HTTP submit. */
 async function resolveReview(txId: string, action: 'approve' | 'cancel') {
-  const typedData = await buildReviewTypedData(txId, action);
+  const typedRes = await app.inject({ method: 'GET', url: `/api/reviews/${txId}/typed-data?action=${action}` });
+  expect(typedRes.statusCode, typedRes.body).toBe(200);
+  const typed = typedRes.json() as { domain: Record<string, unknown>; types: Record<string, TypedField[]>; primaryType: string; message: unknown };
   const signature = await walletFor('REVIEWER').signTypedData({
-    domain: typedData.domain,
-    types: typedData.types,
-    primaryType: typedData.primaryType,
-    message: typedData.message,
+    domain: typed.domain,
+    types: typed.types,
+    primaryType: typed.primaryType,
+    message: reviveForSigning(typed.types, typed.primaryType, typed.message),
   } as never);
-  return submitReview(txId, action, signature);
+  const submitRes = await app.inject({ method: 'POST', url: `/api/reviews/${txId}/submit`, payload: { action, signature } });
+  expect(submitRes.statusCode, submitRes.body).toBe(200);
+  return submitRes.json() as { status: string };
 }
 
 async function waitUntilFinal(id: string, timeoutMs = 180_000): Promise<Invoice> {
@@ -30,6 +49,11 @@ async function waitUntilFinal(id: string, timeoutMs = 180_000): Promise<Invoice>
   }
   throw new Error(`invoice ${id} did not reach a final state in time`);
 }
+
+let app: Awaited<ReturnType<typeof buildServer>>;
+beforeAll(async () => {
+  app = await buildServer();
+});
 
 describe('RF-30/31/33/40/41/42/53: five demo scenarios on Sepolia', () => {
   it('scenario 1 — happy path without swap pays in USDC', async () => {
