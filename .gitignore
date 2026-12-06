@@ -1,0 +1,32 @@
+# ── Node ───────────────────────────────────────────────
+node_modules/
+*.log
+npm-debug.log*
+
+# ── Segredos (NUNCA commitar) ──────────────────────────
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+.keys.json
+
+# ── Banco / dados locais ───────────────────────────────
+data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+deployments/*.local.json
+
+# ── Builds ─────────────────────────────────────────────
+artifacts/
+cache/
+typechain-types/
+dist/
+coverage/
+frontend/dist/
+POC/.state.json
+
+# ── SO ─────────────────────────────────────────────────
+.DS_Store
+Thumbs.db

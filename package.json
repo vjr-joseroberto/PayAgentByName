@@ -1,0 +1,15 @@
+{
+  "name": "kinstream",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Agente Pagador de Contas — ETHGlobal Agentic Markets (Bloxchain + ENS + Uniswap, Sepolia)",
+  "scripts": {
+    "preflight": "npm --prefix backend run preflight",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "test": "npm --prefix backend run test:unit && npm --prefix frontend run test",
+    "provision": "npm --prefix backend run provision",
+    "seed": "npm --prefix backend run seed",
+    "dev:api": "npm --prefix backend run dev",
+    "dev:web": "npm --prefix frontend run dev"
+  }
+}

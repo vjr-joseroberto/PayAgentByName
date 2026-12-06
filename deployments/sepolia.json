@@ -1,0 +1,22 @@
+{
+  "mode": "reuse",
+  "network": "sepolia",
+  "chainId": 11155111,
+  "treasury": "0x7489eF60259Cc124ed330D84462130D251DeAE46",
+  "paymentRouter": "0xdf7fb9aC9251796F84b1cB2f6Fb51A1494ECB8D5",
+  "swapTargets": [
+    "0x3bFA4769FB09eefC5a80d6E87c3B9C650f7Ae48E",
+    "0x7E4f6c5e954Da5c61B3423D81E2277431Ac043f3",
+    "0x02E5be68D46DAc0B524905bfF209cf47EE6dB2a9",
+    "0x0000000085E102724e78eCd2F45DC9cA239Affad"
+  ],
+  "ens": {
+    "parent": "pagadorb3ioxm.eth",
+    "resolver": "0x1A8421366d947c3eF57D7d8784BDc2DA63734c94"
+  },
+  "tokens": {
+    "usdc": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+    "link": "0x779877A7B0D9E8603169DdbD7836e478b4624789"
+  },
+  "note": "Router da POC P7, já provisionado e validado on-chain em 2026-12-05. Modo reuse: sem redeploy, sem endurecimentos novos."
+}
