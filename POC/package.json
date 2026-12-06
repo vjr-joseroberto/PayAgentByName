@@ -1,0 +1,24 @@
+{
+  "name": "poc-agente-pagador",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "description": "POCs técnicas do Agente Pagador de Contas (Sepolia, sem mocks)",
+  "scripts": {
+    "test:live": "vitest run --config vitest.config.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  },
+  "dependencies": {
+    "@bloxchain/contracts": "^2.0.0",
+    "@bloxchain/sdk": "^2.0.2",
+    "@ensdomains/ensjs": "^5.4.0",
+    "@openzeppelin/contracts": "^5.6.1",
+    "dotenv": "^18.0.10",
+    "viem": "^2.58.10"
+  }
+}
