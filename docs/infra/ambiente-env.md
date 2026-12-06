@@ -47,7 +47,11 @@ ALLOWANCE=10000000            # 10 USDC
 
 # ── APIs externas ─────────────────────────────────────
 UNISWAP_API_KEY=
-ANTHROPIC_API_KEY=
+LLM_PROVIDER=openai            # anthropic | openai (formato da API)
+LLM_BASE_URL=https://api.deepseek.com
+LLM_API_KEY=                   # ANTHROPIC_API_KEY continua valendo como alias
+LLM_JSON_MODE=true
+LLM_EXTRA_BODY={"thinking":{"type":"disabled"}}
 LLM_MODEL=claude-sonnet-5-5
 LLM_TIMEOUT_MS=15000
 LLM_MAX_CALLS_PER_RUN=20
@@ -59,7 +63,7 @@ DB_PATH=./data/app.sqlite
 CORS_ORIGIN=http://localhost:5173
 ```
 
-`config.ts` valida o conjunto e **falha cedo** listando o que falta. `UNISWAP_API_KEY` é obrigatória; `ANTHROPIC_API_KEY` é opcional (modo "rules-only").
+`config.ts` valida o conjunto e **falha cedo** listando o que falta. `UNISWAP_API_KEY` é obrigatória; `LLM_API_KEY` é opcional (modo "rules-only").
 
 ## 3. Carteiras do MVP (endereços públicos das POCs)
 
@@ -87,7 +91,7 @@ As chaves **existem** em `POC/.env` (gitignored). Em F0, copiar os valores para 
 | Serviço | Onde | Quando |
 |---|---|---|
 | Uniswap | `developers.uniswap.org/dashboard` | F4 (adapter) |
-| Anthropic | `console.anthropic.com` | F4 (adapter LLM) |
+| LLM (qualquer provedor compatível) | Anthropic, DeepSeek, OpenAI… | F4 (adapter LLM) |
 
 ## 6. Segredos — regras
 
@@ -106,5 +110,5 @@ Confere e imprime uma tabela:
 5. Código existe em `TREASURY_ADDRESS` e `PAYMENT_ROUTER_ADDRESS`; `router.treasury() == TREASURY_ADDRESS`.
 6. Saldo de USDC da tesouraria e allowance ao Router.
 7. `UNISWAP_API_KEY`: um `POST /quote` real devolve 200.
-8. `ANTHROPIC_API_KEY`: ausente → "rules-only"; presente → chamada mínima real.
+8. `LLM_API_KEY`: ausente → "rules-only"; presente → chamada mínima real.
 Código de saída ≠ 0 se algo **obrigatório** falhar.

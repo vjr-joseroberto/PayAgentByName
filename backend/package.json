@@ -16,7 +16,6 @@
     "seed": "tsx scripts/seed.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.70.0",
     "@bloxchain/contracts": "^2.0.0",
     "@bloxchain/sdk": "^2.0.2",
     "@ensdomains/ensjs": "^5.4.0",

@@ -54,7 +54,7 @@ Requirements: Node ≥ 22.13, npm 10, Git, MetaMask for the reviewer flow.
 # 1. Environment (testnet keys only; .env is gitignored)
 cp .env.example .env
 #    fill OWNER_PK, AGENT_PK, BROADCASTER_PK, REVIEWER_PK, UNISWAP_API_KEY
-#    ANTHROPIC_API_KEY is optional (rules-only fallback without it)
+#    LLM_API_KEY is optional (any Anthropic- or OpenAI-compatible API; rules-only fallback without it)
 
 # 2. Install
 npm --prefix contracts install
@@ -132,7 +132,7 @@ See [`.env.example`](.env.example). Highlights:
 - `SEPOLIA_RPC_URL` (reads/simulation, Tenderly) and `SEND_RPC_URL` (transaction submission, publicnode) — Tenderly returns 429 on `eth_sendRawTransaction`.
 - `TREASURY_ADDRESS`, `PAYMENT_ROUTER_ADDRESS`, `ENS_PARENT_NAME`, `ENS_RESOLVER_ADDRESS`, `TREASURY_TOKEN`, `PREFERRED_TOKEN`.
 - `LIMIT_PER_PAYMENT`, `LIMIT_DAILY`, `ALLOWANCE` (base units).
-- `UNISWAP_API_KEY` (required), `ANTHROPIC_API_KEY` (optional), `LLM_MODEL`, `LLM_TIMEOUT_MS`.
+- `UNISWAP_API_KEY` (required); LLM (optional, provider-agnostic): `LLM_PROVIDER` (`anthropic`|`openai`), `LLM_BASE_URL`, `LLM_API_KEY` (`ANTHROPIC_API_KEY` still works as an alias), `LLM_MODEL`, `LLM_JSON_MODE`, `LLM_EXTRA_BODY`, `LLM_TIMEOUT_MS`.
 - `PORT` (3002), `SLIPPAGE_BPS` (300 = 3%), `DB_PATH`, `CORS_ORIGIN`, `DEMO_TOKEN` (set it before exposing the app publicly).
 
 ## Limitations and risks
@@ -142,7 +142,7 @@ See [`.env.example`](.env.example). Highlights:
 - The token cap is enforced by `PaymentRouter`; the Bloxchain whitelist only constrains `(target, selector)` and does not limit value.
 - Reviewer meta-approval executes **before** the 1-day Bloxchain time lock; the reviewer is a critical point.
 - The live Router is the validated POC deployment (reuse mode). It does **not** include the extra hardenings that would require a redeploy and reprovisioning (e.g. enforcing `minOut > 0`, rejecting self-payee approvals).
-- LLM runs in **rules-only** fallback when `ANTHROPIC_API_KEY` is absent (the submitted `.env` has no Anthropic key).
+- The LLM is advisory and provider-agnostic (Anthropic format or OpenAI-compatible format, e.g. DeepSeek). It runs in **rules-only** fallback when `LLM_API_KEY` is absent or the call fails.
 - ENSIP-24/31 are drafts; a text-record fallback is supported.
 - The registry accepts MockUSDC/MockDAI/Circle USDC; the resolver and subnames are already provisioned.
 - Circle USDC on Sepolia is finite; repeated E2E runs can exhaust the treasury.

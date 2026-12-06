@@ -61,7 +61,7 @@ domain  ←  adapters  ←  app  ←  api
 | **Frontend** | Vite, React 18, TypeScript, viem, Tailwind | Painel, faturas, revisão com MetaMask, "guard rails" | `docs/frontend` |
 | **ENS** | `@ensdomains/ensjs` 5.4 + UniversalResolver | Nomes, subnomes, `payment-preference` | `docs/integracoes/ens.md` |
 | **Uniswap** | Trading API v1 + proxy sem Permit2 | Cotação e calldata do swap | `docs/integracoes/uniswap.md` |
-| **LLM** | Anthropic API (modelo Claude 5) | Análise de risco consultiva em JSON | `docs/integracoes/llm-anthropic.md` |
+| **LLM** | Qualquer API compatível (Anthropic ou OpenAI-compatível; testado com DeepSeek) | Análise de risco consultiva em JSON | `docs/integracoes/llm-anthropic.md` |
 | **Infra** | `.env`, scripts de provisionamento, deploy opcional | Carteiras, fundos, hospedagem | `docs/infra` |
 
 ## 4. Quem assina o quê

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { Address } from 'viem';
 import { config } from '../../src/config.js';
-import { runScenario } from '../../src/app/demo.js';
+import { runScenario, APPROVE_CANDIDATES } from '../../src/app/demo.js';
 import { buildReviewTypedData, submitReview } from '../../src/app/reviews.js';
 import { getStore } from '../../src/adapters/store.js';
 import { walletFor } from '../../src/adapters/chain.js';
@@ -104,7 +104,7 @@ describe('RF-30/31/33/40/41/42/53: five demo scenarios on Sepolia', () => {
     const approved = getStore().listAudit({}).filter((e) => e.kind === 'review.executed');
     expect(approved.length).toBeGreaterThan(0);
     // The approved invoice's payee must now be approved on-chain.
-    const invoice = getStore().listInvoices('PAID', 50).find((i) => i.ensName.startsWith('consultor.') || i.ensName.startsWith('voluntario.'));
+    const invoice = getStore().listInvoices('PAID', 50).find((i) => APPROVE_CANDIDATES.some((label) => i.ensName.startsWith(`${label}.`)));
     if (invoice?.payee) expect((await readPayee(invoice.payee as Address)).approved).toBe(true);
   });
 });

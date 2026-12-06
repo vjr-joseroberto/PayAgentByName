@@ -15,9 +15,11 @@ const PARENT = config.addresses.ensParent;
 const AMOUNT = '500000'; // 0.5 USDC — keeps the demo inside the finite testnet budget
 const name = (label: string) => `${label}.${PARENT}`;
 
-// Fresh, unapproved payees reserved for the review demos.
-const APPROVE_CANDIDATES = ['consultor', 'voluntario', 'candidato'];
-const CANCEL_CANDIDATES = ['estagiario', 'sospechoso'];
+// Fresh, unapproved payees reserved for the review demos. `provision` creates every label below as an ENS
+// subname, so this is the single source of truth. Each approve run CONSUMES one label (it becomes approved
+// on-chain for good); cancel runs leave the payee unapproved, so those labels are reusable.
+export const APPROVE_CANDIDATES = ['consultor', 'voluntario', 'candidato', 'designer', 'redator', 'tradutor'];
+export const CANCEL_CANDIDATES = ['estagiario', 'sospechoso'];
 
 export const SCENARIOS = ['happy-usdc', 'happy-link-swap', 'new-payee', 'scammer', 'over-cap', 'duplicate', 'reviewer-cancels'] as const;
 export type ScenarioName = (typeof SCENARIOS)[number];
@@ -29,19 +31,20 @@ export type ScenarioResult = {
   duplicate?: { rejected: boolean; errorName?: string; txHash?: string };
 };
 
-async function payeeForLabel(label: string): Promise<{ label: string; name: string; address: Address }> {
-  const ensName = name(label);
-  const resolved = await resolveEnsName(ensName);
-  if (!resolved.address) throw new Error(`${ensName} does not resolve (run provision)`);
-  return { label, name: ensName, address: resolved.address };
-}
-
 async function pickUnapproved(candidates: string[]) {
+  const missing: string[] = [];
   for (const label of candidates) {
-    const payee = await payeeForLabel(label);
-    if (!(await readPayee(payee.address)).approved) return payee;
+    const resolved = await resolveEnsName(name(label));
+    if (!resolved.address) {
+      missing.push(label); // not provisioned yet: skip it, a later candidate may still be fresh
+      continue;
+    }
+    if (!(await readPayee(resolved.address)).approved) return { label, name: name(label), address: resolved.address };
   }
-  throw new Error('no fresh unapproved payee left; add one to provision and run it again');
+  throw new Error(
+    `no fresh unapproved payee left among [${candidates.join(', ')}]` +
+      (missing.length ? `; not created in ENS yet: [${missing.join(', ')}] — run \`npm run provision\`` : '; add more labels to the demo list and run `npm run provision`'),
+  );
 }
 
 export async function runScenario(scenario: ScenarioName): Promise<ScenarioResult> {
@@ -77,7 +80,7 @@ export async function runScenario(scenario: ScenarioName): Promise<ScenarioResul
     }
     case 'reviewer-cancels': {
       const payee = await pickUnapproved(CANCEL_CANDIDATES);
-      const inv = createInvoice({ ensName: payee.name, amount: AMOUNT, description: 'Suspicious request — reviewer should cancel' });
+      const inv = createInvoice({ ensName: payee.name, amount: AMOUNT, description: 'Invoice from a supplier we have not paid before — please confirm the identity first' });
       const processed = await processInvoice(inv.id);
       const review = (await listReviews('PENDING')).find((r) => r.payee.toLowerCase() === payee.address.toLowerCase());
       return { scenario, invoice: processed, reviewTxId: review?.txId };

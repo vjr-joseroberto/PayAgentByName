@@ -58,7 +58,7 @@ Dependência permitida entre pastas (um sentido só):
 | `@ensdomains/ensjs` | ^5.4 | `addEnsContracts`, registro e resolver (scripts) |
 | `fastify`, `@fastify/cors` | ^5 | API |
 | `zod` | ^3 | Validação de entrada e da resposta do LLM |
-| `@anthropic-ai/sdk` | atual | LLM |
+| (sem SDK) `fetch` nativo | — | LLM provider-agnostic (formatos Anthropic e OpenAI-compatível) |
 | `dotenv` | ^18 | `.env` |
 | `vitest` | ^3.2 | Testes |
 | `tsx` | ^4 | Rodar TS |

@@ -68,7 +68,7 @@ function Header() {
           {config?.llmEnabled ? (
             <span className="chip" title={config.llmModel}>LLM advisory</span>
           ) : (
-            <span className="chip" title="No ANTHROPIC_API_KEY">Rules-only</span>
+            <span className="chip" title="No LLM_API_KEY">Rules-only</span>
           )}
           <span className="chip">Sepolia · {config?.chainId ?? 11155111}</span>
           <button

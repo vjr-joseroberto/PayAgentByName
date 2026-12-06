@@ -20,8 +20,8 @@ const ConfigResponse = {
     link: { address: config.addresses.link, symbol: 'LINK', decimals: 18 },
   },
   slippageBps: config.slippageBps,
-  llmEnabled: Boolean(config.anthropicApiKey),
-  llmModel: config.llmModel,
+  llmEnabled: Boolean(config.llm.apiKey),
+  llmModel: config.llm.model,
 };
 
 export async function systemRoutes(app: FastifyInstance) {

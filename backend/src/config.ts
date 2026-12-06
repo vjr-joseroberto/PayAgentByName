@@ -1,6 +1,7 @@
 import { config as loadEnv } from 'dotenv';
 import { resolve } from 'node:path';
 import { z } from 'zod';
+import { resolveLlmSettings } from './domain/llm.js';
 
 // One .env at the repository root, shared by contracts, backend and scripts.
 const ROOT = resolve(import.meta.dirname, '..', '..');
@@ -34,10 +35,7 @@ const Env = z.object({
   ALLOWANCE: positiveInt,
 
   UNISWAP_API_KEY: z.string().min(1),
-  ANTHROPIC_API_KEY: z.string().optional().transform((v) => (v && v.trim() ? v.trim() : undefined)),
-  LLM_MODEL: z.string().default('claude-sonnet-5-5'),
-  LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(15_000),
-  LLM_MAX_CALLS_PER_RUN: z.coerce.number().int().positive().default(20),
+  // LLM_* variables are resolved by resolveLlmSettings (provider-agnostic).
 
   PORT: z.coerce.number().int().positive().default(3002),
   SLIPPAGE_BPS: z.coerce.number().int().min(0).max(5_000).default(300),
@@ -52,6 +50,7 @@ if (!parsed.success) {
   throw new Error(`Invalid or missing environment variables:\n  ${missing}`);
 }
 const env = parsed.data;
+const llm = resolveLlmSettings(process.env);
 
 export const config = Object.freeze({
   sepoliaRpcUrl: env.SEPOLIA_RPC_URL,
@@ -82,10 +81,7 @@ export const config = Object.freeze({
   }),
 
   uniswapApiKey: env.UNISWAP_API_KEY,
-  anthropicApiKey: env.ANTHROPIC_API_KEY,
-  llmModel: env.LLM_MODEL,
-  llmTimeoutMs: env.LLM_TIMEOUT_MS,
-  llmMaxCalls: env.LLM_MAX_CALLS_PER_RUN,
+  llm: Object.freeze(llm),
 
   port: env.PORT,
   slippageBps: env.SLIPPAGE_BPS,

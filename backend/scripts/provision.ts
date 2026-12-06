@@ -20,6 +20,7 @@ import { readPaymentPreference, readAddressRecord, resolveEnsName } from '../src
 import { readAllowance, readAcceptsToken, readCaps, readPayee, readRouterTreasury, readTokenBalance } from '../src/adapters/router.js';
 import { encodePreference } from '../src/domain/preference.js';
 import * as bx from '../src/adapters/bloxchain.js';
+import { APPROVE_CANDIDATES, CANCEL_CANDIDATES } from '../src/app/demo.js';
 
 const USDC = config.addresses.usdc as Address;
 const LINK = config.addresses.link as Address;
@@ -145,7 +146,7 @@ async function main() {
   const graficaAddr = await ensureSubname('grafica', [USDC]);
   await ensureSubname('oficina', [USDC]);
   await ensureSubname('golpista', [LINK]);
-  for (const label of ['consultor', 'voluntario', 'estagiario', 'sospechoso']) await ensureSubname(label, [USDC]);
+  for (const label of [...APPROVE_CANDIDATES, ...CANCEL_CANDIDATES]) await ensureSubname(label, [USDC]);
 
   // Existing padaria must accept both tokens for the swap and same-token scenarios.
   if (!(await readAcceptsToken(padariaAddr, USDC)) || !(await readAcceptsToken(padariaAddr, LINK))) {

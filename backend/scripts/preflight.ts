@@ -4,6 +4,7 @@ import { publicClient, addressOf } from '../src/adapters/chain.js';
 import { readPaymentPreference, resolveEnsName } from '../src/adapters/ens.js';
 import { readAllowance, readCaps, readRouterTreasury, readSpentToday, readTokenBalance } from '../src/adapters/router.js';
 import { quoteAndBuild } from '../src/adapters/uniswap.js';
+import { analyzeInvoice } from '../src/adapters/llm.js';
 import type { Address } from 'viem';
 
 const ok = (m: string) => console.log(`✔ ${m}`);
@@ -72,8 +73,23 @@ async function main() {
   const quote = await quoteAndBuild({ tokenIn: usdc, tokenOut: link, amountIn: 1_000_000n, router, slippageBps: config.slippageBps });
   ok(`Uniswap quote USDC→LINK: ${formatUnits(quote.quotedOut, 18)} LINK, minOut ${formatUnits(quote.minOut, 18)}, target ${quote.target}`);
 
-  if (config.anthropicApiKey) ok(`LLM enabled (${config.llmModel})`);
-  else warn('ANTHROPIC_API_KEY absent → rules-only fallback (LLM tests blocked, not skipped silently)');
+  if (!config.llm.apiKey) {
+    warn('LLM_API_KEY absent → rules-only fallback (LLM tests blocked, not skipped silently)');
+  } else {
+    const r = await analyzeInvoice({
+      ensName: `padaria.${config.addresses.ensParent}`,
+      amount: '0.50',
+      token: 'USDC',
+      description: 'Bread and coffee',
+      payeeKnown: true,
+      previousPaymentsToPayee: 1,
+      limits: { perPayment: '5', daily: '50', spentToday: '0' },
+      ensSignals: { hasPreference: true, preferredToken: 'LINK' },
+    });
+    const where = `${config.llm.provider} @ ${config.llm.baseUrl} model ${config.llm.model}`;
+    if (r.analysis) ok(`LLM real call OK in ${r.latencyMs} ms (${where}) → ${r.analysis.suggestedVerdict}/${r.analysis.risk}`);
+    else fail(`LLM key is set but the call failed (${where}): ${r.unavailableReason}`);
+  }
 
   if (failures.length) {
     console.error(`\n${failures.length} required check(s) failed.`);

@@ -1,4 +1,7 @@
-# Integração — LLM (Anthropic)
+# Integração — LLM (qualquer API compatível)
+
+> **Atualização:** o adapter é provider-agnostic. `LLM_PROVIDER=anthropic` usa `POST {base}/v1/messages`; `openai` usa `POST {base}/chat/completions` (OpenAI, DeepSeek, Groq, OpenRouter, Ollama…). Variáveis: `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_API_KEY` (alias `ANTHROPIC_API_KEY`), `LLM_MODEL`, `LLM_JSON_MODE`, `LLM_EXTRA_BODY`. Validado em 2026-12-06 com DeepSeek (`deepseek-flash`, formato OpenAI, `thinking` desligado). O parser apara motivos longos/excedentes em vez de descartar o veredito. Pure logic em `backend/src/domain/llm.ts`.
+
 
 **Não validado nas POCs** (faltava chave). É a única integração com risco desconhecido; por isso tem fallback obrigatório. Adapter alvo: `backend/src/adapters/llm.ts`. Antes de codar, o agente de desenvolvimento deve carregar a skill `claude-api` e consultar a documentação oficial (modelos, parâmetros e preços mudam).
 
