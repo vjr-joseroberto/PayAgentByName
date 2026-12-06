@@ -1,0 +1,35 @@
+{
+  "name": "@kinstream/backend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Invoice-paying agent — domain, adapters, app and API",
+  "scripts": {
+    "dev": "tsx watch src/api/server.ts",
+    "start": "tsx src/api/server.ts",
+    "build": "tsc --noEmit",
+    "test:unit": "vitest run test/unit",
+    "test:int": "vitest run test/integration",
+    "test:e2e": "vitest run test/e2e",
+    "preflight": "tsx scripts/preflight.ts",
+    "provision": "tsx scripts/provision.ts",
+    "seed": "tsx scripts/seed.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.70.0",
+    "@bloxchain/contracts": "^2.0.0",
+    "@bloxchain/sdk": "^2.0.2",
+    "@ensdomains/ensjs": "^5.4.0",
+    "@fastify/cors": "^10.0.1",
+    "dotenv": "^18.0.10",
+    "fastify": "^5.2.0",
+    "viem": "^2.58.10",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  }
+}
