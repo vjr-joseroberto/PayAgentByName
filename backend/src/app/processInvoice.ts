@@ -228,7 +228,7 @@ export async function processInvoice(id: string, opts: ProcessOptions = {}): Pro
     inv.status = 'PAID';
     inv.failure = undefined;
     persist(inv);
-    record('pay.completed', { amountOut: amountOut.toString(), gasUsed: receipt.gasUsed.toString() }, { invoiceId: inv.id, txHash: hash });
+    record('pay.completed', { amountOut: amountOut.toString(), gasUsed: receipt.gasUsed.toString(), tokenOut }, { invoiceId: inv.id, txHash: hash });
     return inv;
   } catch (e) {
     const txHash = (e as { txHash?: Hex }).txHash ?? inv.txHash;

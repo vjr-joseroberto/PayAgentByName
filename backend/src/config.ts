@@ -39,7 +39,7 @@ const Env = z.object({
   LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(15_000),
   LLM_MAX_CALLS_PER_RUN: z.coerce.number().int().positive().default(20),
 
-  PORT: z.coerce.number().int().positive().default(3001),
+  PORT: z.coerce.number().int().positive().default(3002),
   SLIPPAGE_BPS: z.coerce.number().int().min(0).max(5_000).default(300),
   DB_PATH: z.string().default('./data/app.sqlite'),
   CORS_ORIGIN: z.string().default('http://localhost:5173'),

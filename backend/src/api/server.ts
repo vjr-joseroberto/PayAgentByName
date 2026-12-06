@@ -10,7 +10,8 @@ import { demoRoutes } from './routes/demo.js';
 export async function buildServer(): Promise<FastifyInstance> {
   const app = Fastify({ logger: true, bodyLimit: 1_000_000 });
 
-  await app.register(cors, { origin: config.corsOrigin });
+  const origins = [config.corsOrigin, 'http://localhost:5173', 'http://localhost:4173', 'http://127.0.0.1:5173', 'http://127.0.0.1:4173'];
+  await app.register(cors, { origin: origins });
 
   // Protect spend routes when deployed publicly (F10). No-op in local dev if DEMO_TOKEN is empty.
   app.addHook('preHandler', async (req, reply) => {
